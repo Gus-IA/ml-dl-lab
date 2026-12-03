@@ -249,3 +249,31 @@ with torch.no_grad():
         test_accs.append(accuracy_score(y.cpu().numpy(), y_probas.cpu().numpy()))
 
 np.mean(test_accs), np.std(test_accs)
+
+model = build_model()
+optimizer = torch.optim.SGD(model.parameters(), lr=0.001)
+hist_sgd = train(model, optimizer=optimizer)
+
+model = build_model()
+optimizer = torch.optim.SGD(model.parameters(), lr=0.001, momentum=0.9)
+hist_momentum = train(model, optimizer=optimizer)
+
+model = build_model()
+optimizer = torch.optim.RMSprop(model.parameters(), lr=0.001)
+hist_rms = train(model, optimizer=optimizer)
+
+model = build_model()
+optimizer = torch.optim.Adam(model.parameters(), lr=0.001)
+hist_adam = train(model, optimizer=optimizer)
+
+fig = plt.figure(dpi=200, figsize=(4, 3))
+ax = plt.subplot(111)
+ax.plot(hist_sgd["val_acc"], label="sgd")
+ax.plot(hist_momentum["val_acc"], label="momentum")
+ax.plot(hist_rms["val_acc"], label="rms_prop")
+ax.plot(hist_adam["val_acc"], label="adam")
+ax.legend()
+ax.grid(True)
+ax.set_ylabel("val_acc")
+ax.set_xlabel("epoch")
+plt.show()
